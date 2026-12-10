@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nhà thám hiểm Núi lửa</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px 12px;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg, #ffcc80, #ff7043, #ffab91);
+    min-height: 100vh;
+}
+
+.card {
+    max-width: 570px;
+    margin: 15px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 25px;
+    box-shadow: 0 8px 25px rgba(100,30,0,0.2);
+}
+
+h1 {
+    color: #d84315;
+    font-size: 27px;
+}
+
+.subtitle {
+    color: #777;
+    line-height: 1.5;
+}
+
+.volcano {
+    background: linear-gradient(#81d4fa, #ffcc80);
+    border-radius: 20px;
+    padding: 20px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.mountain {
+    font-size: 105px;
+    animation: shake 2s infinite;
+}
+
+@keyframes shake {
+    0%, 90%, 100% { transform: rotate(0); }
+    92% { transform: rotate(-4deg); }
+    96% { transform: rotate(4deg); }
+}
+
+.volcano-text {
+    font-weight: bold;
+    color: #8d3c16;
+}
+
+.info {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.info div {
+    background: #fff3e0;
+    padding: 12px;
+    border-radius: 12px;
+    color: #bf360c;
+    font-weight: bold;
+}
+
+.progress {
+    height: 13px;
+    background: #eee;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 18px 0;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff9800, #e53935);
+    transition: width 0.4s;
+}
+
+.question {
+    background: #fff8e1;
+    border: 2px dashed #ffb74d;
+    padding: 22px;
+    border-radius: 18px;
+    margin: 20px 0;
+    font-size: 18px;
+    line-height: 1.6;
+    font-weight: bold;
+    color: #4e342e;
+}
+
+button {
+    border: none;
+    padding: 14px 22px;
+    margin: 7px;
+    border-radius: 13px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover:not(:disabled) {
+    transform: scale(1.05);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.true {
+    background: #43a047;
+    color: white;
+}
+
+.false {
+    background: #e53935;
+    color: white;
+}
+
+.start, .next, .restart {
+    background: #ff7043;
+    color: white;
+}
+
+#feedback {
+    font-size: 19px;
+    font-weight: bold;
+    margin: 15px 0;
+    min-height: 28px;
+}
+
+#explanation {
+    color: #555;
+    line-height: 1.6;
+}
+
+.hidden {
+    display: none;
+}
+
+.footer {
+    color: #999;
+    font-size: 13px;
+    margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h1>🌋 NHÀ THÁM HIỂM NÚI LỬA</h1>
+
+    <p class="subtitle">
+        Chào mừng các nhà thám hiểm lớp 6!
+        <br>
+        Hãy khám phá những bí mật kỳ thú của Trái Đất!
+    </p>
+
+    <div class="volcano">
+        <div class="mountain">🌋</div>
+        <div class="volcano-text">
+            BẠN ĐÃ SẴN SÀNG CHƯA?
+        </div>
+    </div>
+
+    <div class="info">
+        <div id="number">📝 Câu: 0/5</div>
+        <div id="score">⭐ Điểm: 0</div>
+    </div>
+
+    <div class="progress">
+        <div class="progress-bar" id="bar"></div>
+    </div>
+
+    <div id="question" class="question">
+        🎒 Chào mừng bạn đến với cuộc phiêu lưu!
+        <br><br>
+        Hãy trả lời 5 câu hỏi để trở thành
+        NHÀ THÁM HIỂM NÚI LỬA nhé!
+    </div>
+
+    <div id="choices" class="hidden">
+        <button class="true" onclick="checkAnswer(true)">
+            ✔ ĐÚNG
+        </button>
+
+        <button class="false" onclick="checkAnswer(false)">
+            ✘ SAI
+        </button>
+    </div>
+
+    <p id="feedback"></p>
+    <p id="explanation"></p>
+
+    <button class="start" id="start" onclick="startGame()">
+        🚀 BẮT ĐẦU
+    </button>
+
+    <button class="next hidden" id="next" onclick="nextQuestion()">
+        CÂU TIẾP THEO ➜
+    </button>
+
+    <button class="restart hidden" id="restart" onclick="startGame()">
+        🔄 CHƠI LẠI
+    </button>
+
+    <p class="footer">
+        🌍 Khám phá thế giới – Mở rộng tri thức!
+    </p>
+
+</div>
+
+<script>
+
+const questions = [
+    {
+        q: "1. Macma là đá nóng chảy nằm bên dưới bề mặt Trái Đất.",
+        a: true,
+        e: "🎉 Chính xác! Macma là vật chất đá nóng chảy nằm bên trong Trái Đất."
+    },
+
+    {
+        q: "2. Dung nham là tên gọi của macma khi phun lên bề mặt Trái Đất.",
+        a: true,
+        e: "🔥 Rất tốt! Khi macma trào ra ngoài bề mặt, nó được gọi là dung nham."
+    },
+
+    {
+        q: "3. Núi lửa chỉ xuất hiện trên đất liền, không có dưới đại dương.",
+        a: false,
+        e: "🌊 Chính xác! Núi lửa cũng tồn tại dưới đáy đại dương."
+    },
+
+    {
+        q: "4. Tro bụi núi lửa có thể ảnh hưởng đến môi trường và con người.",
+        a: true,
+        e: "🌫️ Đúng rồi! Tro bụi núi lửa có thể ảnh hưởng đến không khí, cây trồng và giao thông."
+    },
+
+    {
+        q: "5. Tất cả các núi lửa đều đang phun trào.",
+        a: false,
+        e: "🌋 Tuyệt vời! Có núi lửa đang hoạt động, ngủ yên và đã tắt."
+    }
+];
+
+let index = 0;
+let score = 0;
+let answered = false;
+
+function startGame() {
+    index = 0;
+    score = 0;
+
+    document.getElementById("start").classList.add("hidden");
+    document.getElementById("restart").classList.add("hidden");
+    document.getElementById("choices").classList.remove("hidden");
+
+    showQuestion();
+}
+
+function showQuestion() {
+    answered = false;
+
+    document.getElementById("question").innerText =
+        questions[index].q;
+
+    document.getElementById("number").innerText =
+        "📝 Câu: " + (index + 1) + "/5";
+
+    document.getElementById("score").innerText =
+        "⭐ Điểm: " + score;
+
+    document.getElementById("bar").style.width =
+        (index / questions.length * 100) + "%";
+
+    document.getElementById("feedback").innerText = "";
+    document.getElementById("explanation").innerText = "";
+
+    document.getElementById("next").classList.add("hidden");
+
+    const buttons = document.querySelectorAll("#choices button");
+
+    buttons.forEach(button => {
+        button.disabled = false;
+    });
+}
+
+function checkAnswer(choice) {
+    if (answered) return;
+
+    answered = true;
+
+    const correct = choice === questions[index].a;
+
+    if (correct) {
+        score++;
+
+        document.getElementById("feedback").innerText =
+            "🎉 CHÍNH XÁC! +1 ĐIỂM";
+        document.getElementById("feedback").style.color = "#2e7d32";
+
+    } else {
+        document.getElementById("feedback").innerText =
+            "😮 CHƯA CHÍNH XÁC! CỐ GẮNG NHÉ!";
+        document.getElementById("feedback").style.color = "#e53935";
+    }
+
+    document.getElementById("explanation").innerText =
+        questions[index].e;
+
+    document.getElementById("score").innerText =
+        "⭐ Điểm: " + score;
+
+    const buttons = document.querySelectorAll("#choices button");
+
+    buttons.forEach(button => {
+        button.disabled = true;
+    });
+
+    document.getElementById("next").classList.remove("hidden");
+
+    if (index === questions.length - 1) {
+        document.getElementById("next").innerText =
+            "🏆 XEM KẾT QUẢ";
+    }
+}
+
+function nextQuestion() {
+    index++;
+
+    if (index < questions.length) {
+        showQuestion();
+    } else {
+        finishGame();
+    }
+}
+
+function finishGame() {
+    document.getElementById("choices").classList.add("hidden");
+    document.getElementById("next").classList.add("hidden");
+
+    document.getElementById("bar").style.width = "100%";
+
+    document.getElementById("number").innerText =
+        "🏁 Hoàn thành: 5/5";
+
+    document.getElementById("question").innerText =
+        "🎊 CHÚC MỪNG NHÀ THÁM HIỂM! 🎊";
+
+    let message;
+
+    if (score === 5) {
+        message = "🌟 XUẤT SẮC! Bạn là chuyên gia núi lửa!";
+    } else if (score >= 3) {
+        message = "👏 GIỎI LẮM! Bạn đã có nhiều kiến thức thú vị!";
+    } else {
+        message = "💪 ĐỪNG NẢN LÒNG! Hãy thử lại nhé!";
+    }
+
+    document.getElementById("feedback").innerText = message;
+
+    document.getElementById("explanation").innerText =
+        "Bạn trả lời đúng " + score +
+        "/5 câu hỏi. Tổng điểm: " + score + "/5 ⭐";
+
+    document.getElementById("restart").classList.remove("hidden");
+}
+
+</script>
+
+</body>
+</html>
